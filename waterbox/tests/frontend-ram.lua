@@ -48,11 +48,10 @@ local function main()
 	meta.metaPath = job.meta
 
 	-- The Genesis has "68K RAM"; the Master System, Game Gear and SG-1000 have "Main RAM".
+	-- usememorydomain answers false for a domain the machine lacks (it raises nothing)
 	local function domainWorks(d)
-		return pcall(function()
-			memory.usememorydomain(d)
-			assert(memory.getcurrentmemorydomainsize() > 0)
-		end)
+		local ok, used = pcall(memory.usememorydomain, d)
+		return ok and used == true
 	end
 	if not domainWorks(DOMAIN) then DOMAIN = "Main RAM" end
 	if emu.getcorename() ~= "Genesis Plus GX" then
