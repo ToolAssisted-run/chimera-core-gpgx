@@ -69,10 +69,15 @@ static int g_chosenHw; /* the systemHardware setting, as opt() numbered it */
 static int g_inputRead;      /* raised by real_input_callback (patched io_ctrl.c) */
 
 /* ---- video: GPGX renders into bitmap.data (1024px pitch); the ABI hands out
- * a packed copy. 1024x512 covers every mode incl. interlace-doubled PAL. ---- */
+ * a packed copy. 1024x512 covers every mode incl. interlace-doubled PAL.
+ * The copy is in no savestate: a Turbo seek runs frames without drawing them,
+ * and a state stored on the way must be the same bytes as one stored after the
+ * same frames drawn. Every frame drawn writes it again and nothing reads it
+ * back, so it is only output; the size stays in the state and is worked out
+ * on every frame. ---- */
 #define VID_MAX_W 1024
 #define VID_MAX_H 512
-static uint32_t g_videoOut[VID_MAX_W * VID_MAX_H];
+ECL_INVISIBLE static uint32_t g_videoOut[VID_MAX_W * VID_MAX_H];
 static int g_vwidth = 320, g_vheight = 224;
 
 static int16_t g_soundbuffer[4096];

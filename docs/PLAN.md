@@ -228,3 +228,27 @@ edges call gpgx_reset(hard/soft).
   and pen buttons swapped) failed the controls test. Chimera's package
   checks 18/0. Through chimera-run, a project's movie holding the pen at a
   corner and pressing Next Page reaches the machine (60, 759, page 1).
+
+## 2026-12-11: the picture handed out is in no state (Chimera's turbo states check)
+
+Chimera's Turbo seek runs frames without drawing them
+(`SetRenderingEnabled(0)`) and stores states on the way. A state stored on
+such a frame must be the same bytes as one stored on the same frame played
+with every frame drawn, or TAStudio's state history check reports it as bad.
+
+The packed copy of the picture handed out (`g_videoOut`) was in memory a
+state holds, so a state stored in a seek held the last picture drawn before
+it. Every frame drawn writes the whole copy again and nothing reads it back,
+so it is now `ECL_INVISIBLE`. The drawing switch already was, the picture
+gpgx draws into (`bitmap.data`) already was, and the picture's size is
+worked out on every frame, drawn or not. A state at frame 200 of the test
+below, every frame drawn, went from 1,101,380 to 810,564 bytes.
+
+The owner decided that every core's test script runs Chimera's check for
+this (user-decided, 2026-12-10): `engine:turbo-states` in
+`waterbox/tests/run-frontend.sh` records 300 idle frames of the test
+cartridge (Dino Runner) into a project and compares the states at frames
+100, 200 and 300 stored drawn and not drawn (`chimera-run
+--check-turbo-states`, about a second). Before the change it named
+`g_videoOut`; with only that line put back, broken on purpose, it failed
+again and named `g_videoOut`.
